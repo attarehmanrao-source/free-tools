@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Diff Checker - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin-bottom: 6px; }
+  textarea { width: 100%; min-height: 170px; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #e6f1ff; padding: 12px; font-family: 'Consolas', 'Courier New', monospace; font-size: .9rem; resize: vertical; }
+  button { width: 100%; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; margin-top: 16px; }
+  .summary { text-align: center; color: #9fb8d8; margin-top: 16px; min-height: 1.3em; font-size: .95rem; }
+  .diff { margin-top: 12px; border: 1px solid #1d3a5f; border-radius: 10px; overflow: hidden; font-family: 'Consolas', 'Courier New', monospace; font-size: .88rem; display: none; }
+  .diff .line { padding: 6px 12px; white-space: pre-wrap; word-break: break-word; border-bottom: 1px solid rgba(29,58,95,.5); }
+  .diff .same { color: #9fb8d8; }
+  .diff .add { background: rgba(34, 197, 94, .16); color: #86efac; }
+  .diff .remove { background: rgba(244, 63, 94, .14); color: #fda4af; }
+  .diff .sign { display: inline-block; width: 1.2em; font-weight: bold; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Text <span>Diff</span> Checker</h1>
+  <p class="sub">Paste two versions of a text and see, line by line, what was added and what was removed.</p>
+  <div class="panel">
+    <div class="cols">
+      <div><label for="oldText">Original text</label><textarea id="oldText" placeholder="Paste the original text here"></textarea></div>
+      <div><label for="newText">Changed text</label><textarea id="newText" placeholder="Paste the changed text here"></textarea></div>
+    </div>
+    <button id="compare">Compare texts</button>
+    <div class="summary" id="summary"></div>
+    <div class="diff" id="diffOut"></div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function splitLines(text) {
+  if (text === null || text === undefined) return [];
+  text = String(text).replace(/\r\n?/g, '\n');
+  if (text === '') return [];
+  var lines = text.split('\n');
+  if (lines.length && lines[lines.length - 1] === '') lines.pop();
+  return lines;
+}
+function diffLines(oldText, newText) {
+  var a = splitLines(oldText), b = splitLines(newText);
+  var n = a.length, m = b.length;
+  var dp = [];
+  for (var i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+  for (var x = n - 1; x >= 0; x--) {
+    for (var y = m - 1; y >= 0; y--) {
+      dp[x][y] = a[x] === b[y] ? dp[x + 1][y + 1] + 1 : Math.max(dp[x + 1][y], dp[x][y + 1]);
+    }
+  }
+  var out = [];
+  var p = 0, q = 0;
+  while (p < n && q < m) {
+    if (a[p] === b[q]) { out.push({ type: 'same', text: a[p] }); p++; q++; }
+    else if (dp[p + 1][q] >= dp[p][q + 1]) { out.push({ type: 'remove', text: a[p] }); p++; }
+    else { out.push({ type: 'add', text: b[q] }); q++; }
+  }
+  while (p < n) { out.push({ type: 'remove', text: a[p] }); p++; }
+  while (q < m) { out.push({ type: 'add', text: b[q] }); q++; }
+  return out;
+}
+function diffStats(diff) {
+  var s = { added: 0, removed: 0, same: 0 };
+  diff.forEach(function (d) { s[d.type === 'add' ? 'added' : d.type === 'remove' ? 'removed' : 'same']++; });
+  return s;
+}
+</script>
+<script>
+  document.getElementById('compare').addEventListener('click', function () {
+    var diff = diffLines(document.getElementById('oldText').value, document.getElementById('newText').value);
+    var stats = diffStats(diff);
+    var out = document.getElementById('diffOut');
+    out.innerHTML = '';
+    diff.forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'line ' + d.type;
+      var sign = document.createElement('span');
+      sign.className = 'sign';
+      sign.textContent = d.type === 'add' ? '+' : d.type === 'remove' ? '−' : ' ';
+      var txt = document.createElement('span');
+      txt.textContent = d.text === '' ? ' ' : d.text;
+      row.appendChild(sign); row.appendChild(txt);
+      out.appendChild(row);
+    });
+    out.style.display = diff.length ? 'block' : 'none';
+    document.getElementById('summary').textContent = diff.length === 0
+      ? 'Both boxes are empty.'
+      : stats.added + ' line(s) added, ' + stats.removed + ' line(s) removed, ' + stats.same + ' line(s) unchanged.';
+  });
+</script>
+</body>
+</html>

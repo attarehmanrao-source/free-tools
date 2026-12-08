@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Repeater - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=text], input[type=number], select { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; }
+  button { flex: 1; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+  button.ghost { background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; }
+  textarea { width: 100%; min-height: 180px; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #e6f1ff; padding: 12px; font-size: .95rem; line-height: 1.6; resize: vertical; margin-top: 16px; }
+  .err { color: #fda4af; text-align: center; margin-top: 12px; min-height: 1.3em; font-size: .93rem; }
+  .ok { color: #86efac; text-align: center; margin-top: 12px; min-height: 1.3em; font-size: .92rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Text <span>Repeater</span></h1>
+  <p class="sub">Repeat any word, line or message as many times as you like, on new lines or side by side.</p>
+  <div class="panel">
+    <label for="text">Text to repeat</label>
+    <input type="text" id="text" placeholder="e.g. Happy Birthday!">
+    <div class="row">
+      <div><label for="times">Repeat how many times</label><input type="number" id="times" min="1" max="1000" value="10"></div>
+      <div><label for="sep">Separator</label>
+        <select id="sep">
+          <option value="newline" selected>New line</option>
+          <option value="space">Space</option>
+          <option value="none">Nothing</option>
+          <option value="comma">Comma and space</option>
+        </select>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="repBtn">Repeat text</button>
+      <button id="copyBtn" class="ghost">Copy result</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="ok" id="okMsg"></div>
+    <textarea id="output" readonly placeholder="Repeated text appears here"></textarea>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+var REPEAT_SEPARATORS = { newline: '\n', space: ' ', none: '', comma: ', ' };
+function repeatText(text, times, separatorKey) {
+  text = String(text);
+  times = Math.floor(Number(times));
+  if (!isFinite(times) || times < 1) return null;
+  if (times > 1000) times = 1000;
+  var sep = Object.prototype.hasOwnProperty.call(REPEAT_SEPARATORS, separatorKey) ? REPEAT_SEPARATORS[separatorKey] : '\n';
+  var parts = [];
+  for (var i = 0; i < times; i++) parts.push(text);
+  return parts.join(sep);
+}
+</script>
+<script>
+  var output = document.getElementById('output'), err = document.getElementById('err'), okMsg = document.getElementById('okMsg');
+  document.getElementById('repBtn').addEventListener('click', function () {
+    err.textContent = ''; okMsg.textContent = '';
+    var text = document.getElementById('text').value;
+    if (text === '') { err.textContent = 'Type the text to repeat first.'; output.value = ''; return; }
+    var r = repeatText(text, document.getElementById('times').value, document.getElementById('sep').value);
+    if (r === null) { err.textContent = 'The repeat count must be at least 1.'; output.value = ''; return; }
+    output.value = r;
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    err.textContent = '';
+    if (!output.value) { okMsg.textContent = 'Repeat some text first.'; return; }
+    var done = function () { okMsg.textContent = 'Result copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(output.value).then(done, function () { output.select(); document.execCommand('copy'); done(); });
+    else { output.select(); document.execCommand('copy'); done(); }
+  });
+</script>
+</body>
+</html>

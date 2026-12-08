@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Percentage Calculator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .panel h2 { font-size: 1.05rem; color: #fff; margin-bottom: 6px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 110px; }
+  label { display: block; font-size: .82rem; color: #9fb8d8; margin: 8px 0 6px; }
+  input[type=number] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 11px; font-size: 1rem; }
+  button { background: #00c9ff; border: none; color: #0a192f; padding: 12px 18px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: .95rem; }
+  .answer { margin-top: 14px; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; padding: 13px; text-align: center; font-size: 1.1rem; min-height: 1.5em; color: #00c9ff; font-weight: bold; }
+  .answer.err { color: #fda4af; font-weight: normal; font-size: .93rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Percentage <span>Calculator</span></h1>
+  <p class="sub">Three everyday percentage questions, answered instantly.</p>
+
+  <div class="panel">
+    <h2>What is X% of Y?</h2>
+    <div class="row">
+      <div><label for="a1">Percent (X)</label><input type="number" id="a1" step="any" placeholder="20"></div>
+      <div><label for="a2">Number (Y)</label><input type="number" id="a2" step="any" placeholder="150"></div>
+      <button data-calc="of">Calculate</button>
+    </div>
+    <div class="answer" id="ans-of">Result appears here</div>
+  </div>
+
+  <div class="panel">
+    <h2>X is what percent of Y?</h2>
+    <div class="row">
+      <div><label for="b1">Part (X)</label><input type="number" id="b1" step="any" placeholder="30"></div>
+      <div><label for="b2">Whole (Y)</label><input type="number" id="b2" step="any" placeholder="150"></div>
+      <button data-calc="what">Calculate</button>
+    </div>
+    <div class="answer" id="ans-what">Result appears here</div>
+  </div>
+
+  <div class="panel">
+    <h2>Percentage change</h2>
+    <div class="row">
+      <div><label for="c1">From</label><input type="number" id="c1" step="any" placeholder="80"></div>
+      <div><label for="c2">To</label><input type="number" id="c2" step="any" placeholder="100"></div>
+      <button data-calc="change">Calculate</button>
+    </div>
+    <div class="answer" id="ans-change">Result appears here</div>
+  </div>
+
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function round4(x) { return Math.round(x * 10000) / 10000; }
+function percentOf(pct, num) {
+  pct = Number(pct); num = Number(num);
+  if (!isFinite(pct) || !isFinite(num)) return null;
+  return round4(pct / 100 * num);
+}
+function whatPercent(part, whole) {
+  part = Number(part); whole = Number(whole);
+  if (!isFinite(part) || !isFinite(whole) || whole === 0) return null;
+  return round4(part / whole * 100);
+}
+function percentChange(from, to) {
+  from = Number(from); to = Number(to);
+  if (!isFinite(from) || !isFinite(to) || from === 0) return null;
+  return round4((to - from) / Math.abs(from) * 100);
+}
+function formatPctResult(x) {
+  var s = String(x);
+  return s;
+}
+</script>
+<script>
+  function show(id, text, isErr) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'answer' + (isErr ? ' err' : '');
+  }
+  function val(id) { return document.getElementById(id).value; }
+  document.querySelectorAll('button[data-calc]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-calc');
+      if (kind === 'of') {
+        var r1 = percentOf(val('a1'), val('a2'));
+        if (r1 === null) show('ans-of', 'Please enter both numbers.', true);
+        else show('ans-of', val('a1') + '% of ' + val('a2') + ' = ' + formatPctResult(r1), false);
+      } else if (kind === 'what') {
+        var r2 = whatPercent(val('b1'), val('b2'));
+        if (r2 === null) show('ans-what', 'Please enter both numbers, and the whole must not be zero.', true);
+        else show('ans-what', val('b1') + ' is ' + formatPctResult(r2) + '% of ' + val('b2'), false);
+      } else {
+        var r3 = percentChange(val('c1'), val('c2'));
+        if (r3 === null) show('ans-change', 'Please enter both numbers, and the starting value must not be zero.', true);
+        else {
+          var word = r3 > 0 ? 'increase' : (r3 < 0 ? 'decrease' : 'no change');
+          show('ans-change', 'From ' + val('c1') + ' to ' + val('c2') + ' is a ' + word + ' of ' + formatPctResult(Math.abs(r3)) + '%', false);
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

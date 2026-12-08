@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 24px 20px; text-align: center; }
+  .phase { display: inline-block; padding: 6px 16px; border-radius: 999px; border: 1px solid #00c9ff; color: #00c9ff; font-size: .9rem; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+  .phase.break { border-color: #ffd75e; color: #ffd75e; }
+  .display { font-family: 'Consolas', 'Courier New', monospace; font-size: 3.4rem; color: #fff; margin: 16px 0 4px; letter-spacing: 3px; }
+  .sessions { color: #9fb8d8; font-size: .95rem; min-height: 1.4em; }
+  .dots { font-size: 1.1rem; color: #00c9ff; letter-spacing: 4px; min-height: 1.4em; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; }
+  button { flex: 1; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+  button.ghost { background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; }
+  .note { color: #9fb8d8; font-size: .88rem; margin-top: 16px; line-height: 1.5; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Pomodoro <span>Timer</span></h1>
+  <p class="sub">Work for 25 minutes, rest for 5. After four focus sessions, take a long 15 minute break.</p>
+  <div class="panel">
+    <div class="phase" id="phaseLabel">Focus</div>
+    <div class="display" id="display">25:00</div>
+    <div class="dots" id="dots">○ ○ ○ ○</div>
+    <div class="sessions" id="sessions">Completed focus sessions: 0</div>
+    <div class="btns">
+      <button id="startBtn">Start</button>
+      <button id="resetBtn" class="ghost">Reset</button>
+    </div>
+    <p class="note">The timer beeps and moves to the next phase on its own. Keep this tab open while you work.</p>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+var POMODORO = { focus: 25 * 60, shortBreak: 5 * 60, longBreak: 15 * 60, longEvery: 4 };
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function formatClock(totalSeconds) {
+  if (totalSeconds < 0) totalSeconds = 0;
+  totalSeconds = Math.ceil(totalSeconds);
+  var m = Math.floor(totalSeconds / 60);
+  var s = totalSeconds % 60;
+  return pad2(m) + ':' + pad2(s);
+}
+function nextPhase(currentPhase, completedFocus) {
+  if (currentPhase === 'focus') {
+    var done = completedFocus + 1;
+    if (done % POMODORO.longEvery === 0) return { phase: 'longBreak', seconds: POMODORO.longBreak, completedFocus: done };
+    return { phase: 'shortBreak', seconds: POMODORO.shortBreak, completedFocus: done };
+  }
+  return { phase: 'focus', seconds: POMODORO.focus, completedFocus: completedFocus };
+}
+function phaseName(phase) {
+  if (phase === 'focus') return 'Focus';
+  if (phase === 'shortBreak') return 'Short break';
+  return 'Long break';
+}
+</script>
+<script>
+  var phase = 'focus', completedFocus = 0, remaining = POMODORO.focus, timer = null, endStamp = 0;
+  var display = document.getElementById('display'), phaseLabel = document.getElementById('phaseLabel'),
+      sessionsEl = document.getElementById('sessions'), dotsEl = document.getElementById('dots'),
+      startBtn = document.getElementById('startBtn');
+  function beep(times) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var t = ctx.currentTime;
+      for (var i = 0; i < times; i++) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, t + i * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.4, t + i * 0.35 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.35 + 0.3);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t + i * 0.35); osc.stop(t + i * 0.35 + 0.32);
+      }
+    } catch (e) { /* audio not available */ }
+  }
+  function render() {
+    display.textContent = formatClock(remaining);
+    phaseLabel.textContent = phaseName(phase);
+    phaseLabel.className = 'phase' + (phase === 'focus' ? '' : ' break');
+    sessionsEl.textContent = 'Completed focus sessions: ' + completedFocus;
+    var filled = completedFocus % POMODORO.longEvery;
+    if (completedFocus > 0 && filled === 0) filled = POMODORO.longEvery;
+    var dots = '';
+    for (var i = 0; i < POMODORO.longEvery; i++) dots += (i < filled ? '●' : '○') + (i < POMODORO.longEvery - 1 ? ' ' : '');
+    dotsEl.textContent = dots;
+    document.title = formatClock(remaining) + ' - ' + phaseName(phase) + ' - Pomodoro Timer';
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } startBtn.textContent = 'Start'; }
+  function advance() {
+    var nxt = nextPhase(phase, completedFocus);
+    phase = nxt.phase; completedFocus = nxt.completedFocus; remaining = nxt.seconds;
+    beep(phase === 'focus' ? 2 : 3);
+    endStamp = Date.now() + remaining * 1000;
+    render();
+  }
+  startBtn.addEventListener('click', function () {
+    if (timer) {
+      remaining = Math.max(0, (endStamp - Date.now()) / 1000);
+      stopTimer(); render(); return;
+    }
+    endStamp = Date.now() + remaining * 1000;
+    startBtn.textContent = 'Pause';
+    timer = setInterval(function () {
+      remaining = (endStamp - Date.now()) / 1000;
+      if (remaining <= 0) { advance(); return; }
+      render();
+    }, 200);
+    render();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    stopTimer();
+    phase = 'focus'; completedFocus = 0; remaining = POMODORO.focus;
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

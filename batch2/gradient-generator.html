@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Gradient Generator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  .preview { height: 170px; border-radius: 12px; border: 1px solid #1d3a5f; background: linear-gradient(135deg, #00c9ff, #0072ff); }
+  .row { display: flex; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 130px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  .colorRow { display: flex; gap: 8px; align-items: center; }
+  input[type=color] { width: 52px; height: 44px; border: 1px solid #1d3a5f; border-radius: 10px; background: #0a192f; padding: 3px; cursor: pointer; }
+  input[type=text] { flex: 1; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 11px; font-family: 'Consolas', monospace; font-size: .95rem; min-width: 0; }
+  input[type=range] { width: 100%; accent-color: #00c9ff; }
+  .angleVal { color: #00c9ff; font-weight: bold; }
+  .cssOut { margin-top: 16px; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; padding: 13px; font-family: 'Consolas', monospace; font-size: .9rem; color: #86efac; word-break: break-all; min-height: 3em; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; }
+  button { flex: 1; background: #00c9ff; border: none; color: #0a192f; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: .95rem; }
+  button.ghost { background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; }
+  .ok { color: #86efac; text-align: center; margin-top: 10px; min-height: 1.3em; font-size: .92rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Gradient <span>Generator</span></h1>
+  <p class="sub">Pick two colours and a direction, preview the gradient, and copy the ready CSS.</p>
+  <div class="panel">
+    <div class="preview" id="preview"></div>
+    <div class="row">
+      <div>
+        <label for="color1">First colour</label>
+        <div class="colorRow"><input type="color" id="color1" value="#00c9ff"><input type="text" id="hex1" value="#00c9ff" spellcheck="false"></div>
+      </div>
+      <div>
+        <label for="color2">Second colour</label>
+        <div class="colorRow"><input type="color" id="color2" value="#0072ff"><input type="text" id="hex2" value="#0072ff" spellcheck="false"></div>
+      </div>
+    </div>
+    <label for="angle">Direction: <span class="angleVal" id="angleVal">135deg</span></label>
+    <input type="range" id="angle" min="0" max="360" value="135">
+    <div class="cssOut" id="cssOut"></div>
+    <div class="btns">
+      <button id="copyBtn">Copy CSS</button>
+      <button id="randomBtn" class="ghost">Random colours</button>
+    </div>
+    <div class="ok" id="okMsg"></div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function normalizeHex(hex) {
+  hex = String(hex).trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(hex)) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+  if (!/^#[0-9a-f]{6}$/.test(hex)) return null;
+  return hex;
+}
+function buildGradient(color1, color2, angleDeg) {
+  var c1 = normalizeHex(color1), c2 = normalizeHex(color2);
+  if (!c1 || !c2) return null;
+  var angle = ((Math.round(Number(angleDeg) || 0) % 360) + 360) % 360;
+  return 'linear-gradient(' + angle + 'deg, ' + c1 + ', ' + c2 + ')';
+}
+function gradientCss(color1, color2, angleDeg) {
+  var g = buildGradient(color1, color2, angleDeg);
+  return g ? 'background: ' + g + ';' : null;
+}
+function randomHex(rand) {
+  var n = Math.floor(rand() * 0x1000000);
+  var s = n.toString(16);
+  while (s.length < 6) s = '0' + s;
+  return '#' + s;
+}
+</script>
+<script>
+  var c1 = document.getElementById('color1'), c2 = document.getElementById('color2'),
+      h1 = document.getElementById('hex1'), h2 = document.getElementById('hex2'),
+      angle = document.getElementById('angle'), angleVal = document.getElementById('angleVal'),
+      preview = document.getElementById('preview'), cssOut = document.getElementById('cssOut'),
+      okMsg = document.getElementById('okMsg');
+  function render() {
+    var g = buildGradient(c1.value, c2.value, angle.value);
+    if (g) preview.style.background = g;
+    cssOut.textContent = gradientCss(c1.value, c2.value, angle.value) || 'Check the colour codes.';
+    angleVal.textContent = angle.value + 'deg';
+    h1.value = c1.value; h2.value = c2.value;
+  }
+  function syncFromText() {
+    var n1 = normalizeHex(h1.value), n2 = normalizeHex(h2.value);
+    if (n1) c1.value = n1;
+    if (n2) c2.value = n2;
+    render();
+  }
+  [c1, c2, angle].forEach(function (el) { el.addEventListener('input', render); });
+  [h1, h2].forEach(function (el) { el.addEventListener('change', syncFromText); });
+  document.getElementById('randomBtn').addEventListener('click', function () {
+    c1.value = randomHex(Math.random);
+    c2.value = randomHex(Math.random);
+    okMsg.textContent = '';
+    render();
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var css = gradientCss(c1.value, c2.value, angle.value);
+    if (!css) return;
+    var done = function () { okMsg.textContent = 'CSS copied. Paste it into your stylesheet.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(css).then(done, done);
+    else done();
+  });
+  render();
+</script>
+</body>
+</html>

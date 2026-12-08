@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=number] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  .tipBtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .tipBtns button { flex: 1; min-width: 62px; background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; padding: 11px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: .95rem; }
+  .tipBtns button.on { background: #00c9ff; color: #0a192f; border-color: #00c9ff; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .stat { background: #0a192f; border: 1px solid #1d3a5f; border-radius: 12px; padding: 14px; text-align: center; }
+  .stat .num { font-size: 1.3rem; font-weight: bold; color: #00c9ff; }
+  .stat .lbl { font-size: .78rem; color: #9fb8d8; margin-top: 4px; }
+  .err { color: #fda4af; text-align: center; margin-top: 14px; min-height: 1.3em; font-size: .93rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Tip <span>Calculator</span></h1>
+  <p class="sub">Work out the tip, the total bill, and what each person pays when you split it.</p>
+  <div class="panel">
+    <label for="bill">Bill amount</label>
+    <input type="number" id="bill" min="0" step="any" placeholder="e.g. 2500">
+    <label>Tip percentage</label>
+    <div class="tipBtns" id="tipBtns">
+      <button data-tip="5">5%</button>
+      <button data-tip="10" class="on">10%</button>
+      <button data-tip="15">15%</button>
+      <button data-tip="20">20%</button>
+      <button data-tip="25">25%</button>
+    </div>
+    <label for="customTip">Or a custom tip (%)</label>
+    <input type="number" id="customTip" min="0" step="any" placeholder="Leave empty to use the buttons above">
+    <label for="people">Split between how many people</label>
+    <input type="number" id="people" min="1" step="1" value="1">
+    <div class="err" id="err"></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="tipAmt">-</div><div class="lbl">Tip amount</div></div>
+      <div class="stat"><div class="num" id="totalAmt">-</div><div class="lbl">Total to pay</div></div>
+      <div class="stat"><div class="num" id="perPerson">-</div><div class="lbl">Per person</div></div>
+    </div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function round2(x) { return Math.round(x * 100) / 100; }
+function calculateTip(bill, tipPct, people) {
+  bill = Number(bill); tipPct = Number(tipPct); people = Math.floor(Number(people));
+  if (!isFinite(bill) || !isFinite(tipPct) || !isFinite(people)) return null;
+  if (bill < 0 || tipPct < 0 || people < 1) return null;
+  var tip = bill * tipPct / 100;
+  var total = bill + tip;
+  return { tip: round2(tip), total: round2(total), perPerson: round2(total / people) };
+}
+</script>
+<script>
+  var err = document.getElementById('err'), selectedTip = 10;
+  var tipBtns = document.querySelectorAll('#tipBtns button');
+  function money(x) { return x.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function update() {
+    var custom = document.getElementById('customTip').value;
+    var pct = custom !== '' ? Number(custom) : selectedTip;
+    var r = calculateTip(document.getElementById('bill').value, pct, document.getElementById('people').value);
+    if (!r) {
+      err.textContent = 'Enter a bill amount of zero or more, a tip of zero or more, and at least one person.';
+      document.getElementById('tipAmt').textContent = '-';
+      document.getElementById('totalAmt').textContent = '-';
+      document.getElementById('perPerson').textContent = '-';
+      return;
+    }
+    err.textContent = '';
+    document.getElementById('tipAmt').textContent = money(r.tip);
+    document.getElementById('totalAmt').textContent = money(r.total);
+    document.getElementById('perPerson').textContent = money(r.perPerson);
+  }
+  tipBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tipBtns.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      selectedTip = Number(b.getAttribute('data-tip'));
+      document.getElementById('customTip').value = '';
+      update();
+    });
+  });
+  ['bill', 'customTip', 'people'].forEach(function (id) { document.getElementById(id).addEventListener('input', update); });
+  update();
+</script>
+</body>
+</html>

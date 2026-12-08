@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lorem Ipsum Generator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .row > div { flex: 1; min-width: 130px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 8px 0 6px; }
+  input[type=number], select { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  .check { display: flex; align-items: center; gap: 8px; color: #9fb8d8; font-size: .92rem; padding-bottom: 12px; }
+  .check input { width: 17px; height: 17px; accent-color: #00c9ff; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; }
+  button { flex: 1; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+  button.ghost { background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; }
+  textarea { width: 100%; min-height: 220px; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #e6f1ff; padding: 12px; font-size: .95rem; line-height: 1.6; resize: vertical; margin-top: 16px; }
+  .ok { color: #86efac; text-align: center; margin-top: 10px; min-height: 1.3em; font-size: .92rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Lorem Ipsum <span>Generator</span></h1>
+  <p class="sub">Generate placeholder text by paragraphs, sentences or words, then copy it into your design.</p>
+  <div class="panel">
+    <div class="row">
+      <div><label for="count">How many</label><input type="number" id="count" min="1" max="100" value="3"></div>
+      <div><label for="unit">Unit</label>
+        <select id="unit">
+          <option value="paragraphs" selected>Paragraphs</option>
+          <option value="sentences">Sentences</option>
+          <option value="words">Words</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="classic" checked> Start with “Lorem ipsum dolor sit amet”</label>
+    </div>
+    <div class="btns">
+      <button id="genBtn">Generate</button>
+      <button id="copyBtn" class="ghost">Copy text</button>
+    </div>
+    <div class="ok" id="okMsg"></div>
+    <textarea id="output" readonly placeholder="Generated text appears here"></textarea>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+var LOREM_WORDS = ('lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum perspiciatis unde omnis iste natus error voluptatem accusantium doloremque laudantium totam rem aperiam eaque ab illo inventore veritatis quasi architecto beatae vitae dicta explicabo nemo enim ipsam voluptatem quia voluptas aspernatur odit aut fugit consequuntur magni dolores eos ratione sequi nesciunt neque porro quisquam numquam eius modi tempora incidunt magnam quaerat').split(' ');
+function pickWord(rand) { return LOREM_WORDS[Math.floor(rand() * LOREM_WORDS.length)]; }
+function makeSentence(rand, wordCount) {
+  var words = [];
+  for (var i = 0; i < wordCount; i++) words.push(pickWord(rand));
+  var s = words.join(' ');
+  return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+}
+function generateLorem(count, unit, startClassic, rand) {
+  rand = rand || Math.random;
+  count = Math.floor(Number(count) || 0);
+  if (count < 1) return '';
+  var classicWords = ['Lorem', 'ipsum', 'dolor', 'sit', 'amet,'];
+  if (unit === 'words') {
+    var words = [];
+    if (startClassic) {
+      for (var k = 0; k < Math.min(classicWords.length, count); k++) words.push(classicWords[k]);
+    }
+    while (words.length < count) words.push(pickWord(rand));
+    var joined = words.slice(0, count).join(' ');
+    return joined.charAt(0).toUpperCase() + joined.slice(1);
+  }
+  function oneSentence(first) {
+    var n = 6 + Math.floor(rand() * 9); // 6 to 14 words
+    if (first && startClassic) {
+      var rest = [];
+      for (var j = 0; j < Math.max(0, n - 2); j++) rest.push(pickWord(rand));
+      var body = ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'].concat(rest).join(' ');
+      return body + '.';
+    }
+    return makeSentence(rand, n);
+  }
+  if (unit === 'sentences') {
+    var sents = [];
+    for (var s2 = 0; s2 < count; s2++) sents.push(oneSentence(s2 === 0));
+    return sents.join(' ');
+  }
+  // paragraphs
+  var paras = [];
+  for (var p = 0; p < count; p++) {
+    var numS = 3 + Math.floor(rand() * 3); // 3 to 5 sentences
+    var ps = [];
+    for (var t = 0; t < numS; t++) ps.push(oneSentence(p === 0 && t === 0));
+    paras.push(ps.join(' '));
+  }
+  return paras.join('\n\n');
+}
+</script>
+<script>
+  var output = document.getElementById('output'), okMsg = document.getElementById('okMsg');
+  function generate() {
+    var count = Math.min(100, Math.max(1, Math.floor(Number(document.getElementById('count').value) || 1)));
+    document.getElementById('count').value = count;
+    output.value = generateLorem(count, document.getElementById('unit').value, document.getElementById('classic').checked, Math.random);
+    okMsg.textContent = '';
+  }
+  document.getElementById('genBtn').addEventListener('click', generate);
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!output.value) { okMsg.textContent = 'Generate some text first.'; return; }
+    var done = function () { okMsg.textContent = 'Text copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(output.value).then(done, function () { output.select(); document.execCommand('copy'); done(); });
+    else { output.select(); document.execCommand('copy'); done(); }
+  });
+  generate();
+</script>
+</body>
+</html>

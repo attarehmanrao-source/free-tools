@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Calculator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=number] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  button { width: 100%; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; margin-top: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .stat { background: #0a192f; border: 1px solid #1d3a5f; border-radius: 12px; padding: 14px; text-align: center; }
+  .stat .num { font-size: 1.25rem; font-weight: bold; color: #00c9ff; word-break: break-all; }
+  .stat .lbl { font-size: .78rem; color: #9fb8d8; margin-top: 4px; }
+  .err { color: #fda4af; text-align: center; margin-top: 14px; min-height: 1.3em; font-size: .93rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Loan <span>Calculator</span></h1>
+  <p class="sub">Find the monthly payment, total payment and total interest for any loan.</p>
+  <div class="panel">
+    <label for="amount">Loan amount</label>
+    <input type="number" id="amount" min="0" step="any" placeholder="e.g. 100000">
+    <label for="rate">Annual interest rate (%)</label>
+    <input type="number" id="rate" min="0" step="any" placeholder="e.g. 10">
+    <label for="years">Loan term (years)</label>
+    <input type="number" id="years" min="0" step="any" placeholder="e.g. 5">
+    <button id="calc">Calculate</button>
+    <div class="err" id="err"></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="monthly">-</div><div class="lbl">Monthly payment</div></div>
+      <div class="stat"><div class="num" id="total">-</div><div class="lbl">Total payment</div></div>
+      <div class="stat"><div class="num" id="interest">-</div><div class="lbl">Total interest</div></div>
+    </div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function round2(x) { return Math.round(x * 100) / 100; }
+function calculateLoan(principal, annualRatePct, years) {
+  principal = Number(principal); annualRatePct = Number(annualRatePct); years = Number(years);
+  if (!isFinite(principal) || !isFinite(annualRatePct) || !isFinite(years)) return null;
+  if (principal <= 0 || annualRatePct < 0 || years <= 0) return null;
+  var n = Math.round(years * 12);
+  if (n < 1) return null;
+  var r = annualRatePct / 100 / 12;
+  var monthly;
+  if (r === 0) monthly = principal / n;
+  else monthly = principal * r / (1 - Math.pow(1 + r, -n));
+  var total = monthly * n;
+  return {
+    monthly: round2(monthly),
+    total: round2(total),
+    interest: round2(total - principal),
+    payments: n
+  };
+}
+</script>
+<script>
+  var err = document.getElementById('err');
+  function money(x) { return x.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  document.getElementById('calc').addEventListener('click', function () {
+    err.textContent = '';
+    var r = calculateLoan(document.getElementById('amount').value, document.getElementById('rate').value, document.getElementById('years').value);
+    if (!r) { err.textContent = 'Please enter an amount above zero, a rate of zero or more, and a term above zero.'; return; }
+    document.getElementById('monthly').textContent = money(r.monthly);
+    document.getElementById('total').textContent = money(r.total);
+    document.getElementById('interest').textContent = money(r.interest);
+  });
+</script>
+</body>
+</html>

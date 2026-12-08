@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch and Timer - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .panel h2 { font-size: 1.1rem; margin-bottom: 12px; color: #fff; }
+  .display { font-family: 'Consolas', 'Courier New', monospace; font-size: 2.4rem; text-align: center; color: #00c9ff; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 12px; padding: 16px 8px; letter-spacing: 2px; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button { flex: 1; background: #00c9ff; border: none; color: #0a192f; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: .95rem; min-width: 90px; }
+  button.ghost { background: #0a192f; color: #e6f1ff; border: 1px solid #1d3a5f; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=number] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  ul.laps { list-style: none; margin-top: 14px; max-height: 180px; overflow-y: auto; }
+  ul.laps li { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid #1d3a5f; font-family: 'Consolas', monospace; font-size: .92rem; }
+  ul.laps li span:first-child { color: #9fb8d8; }
+  .msg { text-align: center; color: #ffd75e; min-height: 1.3em; margin-top: 10px; font-size: .95rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>Stopwatch <span>&amp; Timer</span></h1>
+  <p class="sub">A stopwatch with laps, and a countdown timer that beeps when time is up.</p>
+
+  <div class="panel">
+    <h2>Stopwatch</h2>
+    <div class="display" id="swDisplay">00:00.00</div>
+    <div class="btns">
+      <button id="swStart">Start</button>
+      <button id="swLap" class="ghost" disabled>Lap</button>
+      <button id="swReset" class="ghost" disabled>Reset</button>
+    </div>
+    <ul class="laps" id="swLaps"></ul>
+  </div>
+
+  <div class="panel">
+    <h2>Countdown timer</h2>
+    <div class="row">
+      <div><label for="cdMin">Minutes</label><input type="number" id="cdMin" min="0" max="999" value="5"></div>
+      <div><label for="cdSec">Seconds</label><input type="number" id="cdSec" min="0" max="59" value="0"></div>
+    </div>
+    <div class="display" style="margin-top:14px;" id="cdDisplay">05:00</div>
+    <div class="btns">
+      <button id="cdStart">Start</button>
+      <button id="cdReset" class="ghost">Reset</button>
+    </div>
+    <div class="msg" id="cdMsg"></div>
+  </div>
+
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function formatStopwatch(ms) {
+  if (ms < 0) ms = 0;
+  var totalCs = Math.floor(ms / 10);
+  var cs = totalCs % 100;
+  var totalSec = Math.floor(totalCs / 100);
+  var s = totalSec % 60;
+  var totalMin = Math.floor(totalSec / 60);
+  var m = totalMin % 60;
+  var h = Math.floor(totalMin / 60);
+  if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s) + '.' + pad2(cs);
+  return pad2(m) + ':' + pad2(s) + '.' + pad2(cs);
+}
+function formatCountdown(totalSeconds) {
+  if (totalSeconds < 0) totalSeconds = 0;
+  totalSeconds = Math.ceil(totalSeconds);
+  var h = Math.floor(totalSeconds / 3600);
+  var m = Math.floor((totalSeconds % 3600) / 60);
+  var s = totalSeconds % 60;
+  if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s);
+  return pad2(m) + ':' + pad2(s);
+}
+function lapSplits(cumulative) {
+  var out = [];
+  for (var i = 0; i < cumulative.length; i++) {
+    out.push(i === 0 ? cumulative[0] : cumulative[i] - cumulative[i - 1]);
+  }
+  return out;
+}
+function countdownTotalSeconds(minutes, seconds) {
+  minutes = Math.max(0, Math.floor(Number(minutes) || 0));
+  seconds = Math.min(59, Math.max(0, Math.floor(Number(seconds) || 0)));
+  return minutes * 60 + seconds;
+}
+</script>
+<script>
+  function beep(times) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var t = ctx.currentTime;
+      for (var i = 0; i < times; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, t + i * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.4, t + i * 0.35 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.35 + 0.3);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t + i * 0.35); osc.stop(t + i * 0.35 + 0.32);
+      }
+    } catch (e) { /* audio not available */ }
+  }
+
+  // Stopwatch
+  var swElapsed = 0, swStartStamp = 0, swTimer = null, swLaps = [];
+  var swDisplay = document.getElementById('swDisplay'), swStartBtn = document.getElementById('swStart'),
+      swLapBtn = document.getElementById('swLap'), swResetBtn = document.getElementById('swReset'),
+      swLapsEl = document.getElementById('swLaps');
+  function swNow() { return swElapsed + (swTimer ? Date.now() - swStartStamp : 0); }
+  function swRender() { swDisplay.textContent = formatStopwatch(swNow()); }
+  swStartBtn.addEventListener('click', function () {
+    if (swTimer) {
+      swElapsed = swNow();
+      clearInterval(swTimer); swTimer = null;
+      swStartBtn.textContent = 'Start';
+      swLapBtn.disabled = true;
+    } else {
+      swStartStamp = Date.now();
+      swTimer = setInterval(swRender, 31);
+      swStartBtn.textContent = 'Pause';
+      swLapBtn.disabled = false; swResetBtn.disabled = false;
+    }
+    swRender();
+  });
+  swLapBtn.addEventListener('click', function () {
+    if (!swTimer) return;
+    swLaps.push(swNow());
+    var splits = lapSplits(swLaps);
+    var li = document.createElement('li');
+    var left = document.createElement('span'); left.textContent = 'Lap ' + swLaps.length;
+    var mid = document.createElement('span'); mid.textContent = '+' + formatStopwatch(splits[splits.length - 1]);
+    var right = document.createElement('span'); right.textContent = formatStopwatch(swLaps[swLaps.length - 1]);
+    li.appendChild(left); li.appendChild(mid); li.appendChild(right);
+    swLapsEl.insertBefore(li, swLapsEl.firstChild);
+  });
+  swResetBtn.addEventListener('click', function () {
+    if (swTimer) { clearInterval(swTimer); swTimer = null; }
+    swElapsed = 0; swLaps = [];
+    swStartBtn.textContent = 'Start';
+    swLapBtn.disabled = true; swResetBtn.disabled = true;
+    swLapsEl.innerHTML = '';
+    swRender();
+  });
+  swRender();
+
+  // Countdown
+  var cdRemaining = null, cdTimer = null, cdEndStamp = 0;
+  var cdDisplay = document.getElementById('cdDisplay'), cdStartBtn = document.getElementById('cdStart'),
+      cdMsg = document.getElementById('cdMsg');
+  function cdReadInputs() { return countdownTotalSeconds(document.getElementById('cdMin').value, document.getElementById('cdSec').value); }
+  function cdRender() {
+    var secs = cdRemaining !== null ? cdRemaining : cdReadInputs();
+    cdDisplay.textContent = formatCountdown(secs);
+  }
+  function cdStop() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } cdStartBtn.textContent = 'Start'; }
+  cdStartBtn.addEventListener('click', function () {
+    if (cdTimer) {
+      cdRemaining = Math.max(0, (cdEndStamp - Date.now()) / 1000);
+      cdStop(); cdRender(); return;
+    }
+    if (cdRemaining === null || cdRemaining <= 0) {
+      cdRemaining = cdReadInputs();
+      if (cdRemaining <= 0) { cdMsg.textContent = 'Set a time above zero first.'; return; }
+    }
+    cdMsg.textContent = '';
+    cdEndStamp = Date.now() + cdRemaining * 1000;
+    cdStartBtn.textContent = 'Pause';
+    cdTimer = setInterval(function () {
+      cdRemaining = (cdEndStamp - Date.now()) / 1000;
+      if (cdRemaining <= 0) {
+        cdRemaining = 0; cdStop(); cdRender();
+        cdMsg.textContent = 'Time is up!';
+        beep(3);
+        cdRemaining = null;
+        return;
+      }
+      cdRender();
+    }, 200);
+    cdRender();
+  });
+  document.getElementById('cdReset').addEventListener('click', function () {
+    cdStop(); cdRemaining = null; cdMsg.textContent = ''; cdRender();
+  });
+  document.getElementById('cdMin').addEventListener('input', function () { if (!cdTimer && cdRemaining === null) cdRender(); });
+  document.getElementById('cdSec').addEventListener('input', function () { if (!cdTimer && cdRemaining === null) cdRender(); });
+  cdRender();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=number] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; }
+  button { width: 100%; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; margin-top: 16px; }
+  .result { text-align: center; margin-top: 20px; }
+  .result .num { font-size: 2.6rem; font-weight: bold; color: #00c9ff; }
+  .result .cat { display: inline-block; margin-top: 8px; padding: 6px 18px; border-radius: 999px; font-weight: bold; font-size: .95rem; border: 1px solid #1d3a5f; background: #0a192f; }
+  .scale { display: flex; margin-top: 20px; border-radius: 8px; overflow: hidden; font-size: .72rem; text-align: center; }
+  .scale div { flex: 1; padding: 7px 2px; color: #0a192f; font-weight: bold; opacity: .35; }
+  .scale .u { background: #7dd3fc; } .scale .n { background: #4ade80; } .scale .o { background: #facc15; } .scale .b { background: #fb7185; }
+  .scale div.on { opacity: 1; outline: 2px solid #fff; outline-offset: -2px; }
+  .range { text-align: center; color: #9fb8d8; font-size: .92rem; margin-top: 14px; min-height: 1.3em; }
+  .err { color: #fda4af; text-align: center; margin-top: 14px; min-height: 1.3em; font-size: .93rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← All tools</a>
+  <h1>BMI <span>Calculator</span></h1>
+  <p class="sub">Enter your height and weight to find your Body Mass Index and its category.</p>
+  <div class="panel">
+    <label for="height">Height (cm)</label>
+    <input type="number" id="height" min="0" step="0.1" placeholder="e.g. 175">
+    <label for="weight">Weight (kg)</label>
+    <input type="number" id="weight" min="0" step="0.1" placeholder="e.g. 70">
+    <button id="calc">Calculate BMI</button>
+    <div class="err" id="err"></div>
+    <div class="result" id="result" style="display:none;">
+      <div class="num" id="bmiNum">-</div>
+      <div class="cat" id="bmiCat">-</div>
+      <div class="scale">
+        <div class="u" id="sc-u">Underweight<br>&lt; 18.5</div>
+        <div class="n" id="sc-n">Normal<br>18.5 – 24.9</div>
+        <div class="o" id="sc-o">Overweight<br>25 – 29.9</div>
+        <div class="b" id="sc-b">Obese<br>30 +</div>
+      </div>
+      <div class="range" id="bmiRange"></div>
+    </div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return 'Underweight';
+  if (bmi < 25) return 'Normal';
+  if (bmi < 30) return 'Overweight';
+  return 'Obese';
+}
+function calculateBMI(weightKg, heightCm) {
+  weightKg = Number(weightKg); heightCm = Number(heightCm);
+  if (!isFinite(weightKg) || !isFinite(heightCm) || weightKg <= 0 || heightCm <= 0) return null;
+  var m = heightCm / 100;
+  var raw = weightKg / (m * m);
+  var bmi = Math.round(raw * 10) / 10;
+  return {
+    bmi: bmi,
+    category: bmiCategory(raw),
+    healthyMin: Math.round(18.5 * m * m * 10) / 10,
+    healthyMax: Math.round(24.9 * m * m * 10) / 10
+  };
+}
+</script>
+<script>
+  var err = document.getElementById('err');
+  document.getElementById('calc').addEventListener('click', function () {
+    err.textContent = '';
+    var r = calculateBMI(document.getElementById('weight').value, document.getElementById('height').value);
+    if (!r) { err.textContent = 'Please enter a valid height and weight above zero.'; document.getElementById('result').style.display = 'none'; return; }
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('bmiNum').textContent = r.bmi.toFixed(1);
+    document.getElementById('bmiCat').textContent = r.category;
+    ['u', 'n', 'o', 'b'].forEach(function (k) { document.getElementById('sc-' + k).classList.remove('on'); });
+    var key = { Underweight: 'u', Normal: 'n', Overweight: 'o', Obese: 'b' }[r.category];
+    document.getElementById('sc-' + key).classList.add('on');
+    document.getElementById('bmiRange').textContent = 'Healthy weight for your height: ' + r.healthyMin.toFixed(1) + ' kg to ' + r.healthyMax.toFixed(1) + ' kg.';
+  });
+</script>
+</body>
+</html>
