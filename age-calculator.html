@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .panel { background: #112240; border: 1px solid #1d3a5f; border-radius: 14px; padding: 20px; }
+  label { display: block; font-size: .85rem; color: #9fb8d8; margin: 10px 0 6px; }
+  input[type=date] { width: 100%; background: #0a192f; border: 1px solid #1d3a5f; border-radius: 10px; color: #fff; padding: 12px; font-size: 1rem; color-scheme: dark; }
+  button { width: 100%; background: #00c9ff; border: none; color: #0a192f; padding: 13px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; margin-top: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .stat { background: #0a192f; border: 1px solid #1d3a5f; border-radius: 12px; padding: 14px; text-align: center; }
+  .stat .num { font-size: 1.6rem; font-weight: bold; color: #00c9ff; }
+  .stat .lbl { font-size: .8rem; color: #9fb8d8; margin-top: 4px; }
+  .extra { margin-top: 14px; text-align: center; color: #9fb8d8; font-size: .95rem; min-height: 1.4em; }
+  .err { color: #fda4af; text-align: center; margin-top: 14px; min-height: 1.3em; font-size: .93rem; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← All tools</a>
+  <h1>Age <span>Calculator</span></h1>
+  <p class="sub">Pick a date of birth and find the exact age in years, months and days.</p>
+  <div class="panel">
+    <label for="dob">Date of birth</label>
+    <input type="date" id="dob">
+    <label for="on">Age on this date</label>
+    <input type="date" id="on">
+    <button id="calc">Calculate age</button>
+    <div class="err" id="err"></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="years">-</div><div class="lbl">Years</div></div>
+      <div class="stat"><div class="num" id="months">-</div><div class="lbl">Months</div></div>
+      <div class="stat"><div class="num" id="days">-</div><div class="lbl">Days</div></div>
+    </div>
+    <div class="extra" id="extra"></div>
+  </div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function calculateAge(dob, on) {
+  if (on < dob) return null;
+  var years = on.getFullYear() - dob.getFullYear();
+  var months = on.getMonth() - dob.getMonth();
+  var days = on.getDate() - dob.getDate();
+  if (days < 0) {
+    months--;
+    var prevMonth = new Date(on.getFullYear(), on.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) { years--; months += 12; }
+  var totalDays = Math.floor((Date.UTC(on.getFullYear(), on.getMonth(), on.getDate()) - Date.UTC(dob.getFullYear(), dob.getMonth(), dob.getDate())) / 86400000);
+  return { years: years, months: months, days: days, totalDays: totalDays };
+}
+</script>
+<script>
+  var dobEl = document.getElementById('dob'), onEl = document.getElementById('on'), err = document.getElementById('err');
+  onEl.value = new Date().toISOString().slice(0, 10);
+  document.getElementById('calc').addEventListener('click', function () {
+    err.textContent = '';
+    if (!dobEl.value) { err.textContent = 'Please choose a date of birth first.'; return; }
+    var dob = new Date(dobEl.value + 'T00:00:00');
+    var on = new Date((onEl.value || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+    var r = calculateAge(dob, on);
+    if (!r) { err.textContent = 'The second date is before the date of birth. Check the dates.'; return; }
+    document.getElementById('years').textContent = r.years;
+    document.getElementById('months').textContent = r.months;
+    document.getElementById('days').textContent = r.days;
+    document.getElementById('extra').textContent = 'That is ' + r.totalDays.toLocaleString() + ' days in total.';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Formatter and Validator - Free Online Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a192f; color: #e6f1ff; min-height: 100vh; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 28px 16px 48px; }
+  a.back { color: #00c9ff; text-decoration: none; font-size: .9rem; }
+  h1 { margin: 14px 0 6px; font-size: 1.7rem; }
+  h1 span { color: #00c9ff; }
+  .sub { color: #9fb8d8; margin-bottom: 18px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  textarea { width: 100%; min-height: 300px; background: #112240; border: 1px solid #1d3a5f; border-radius: 12px; color: #e6f1ff; padding: 14px; font-size: .92rem; font-family: Consolas, monospace; line-height: 1.5; resize: vertical; }
+  textarea:focus { outline: none; border-color: #00c9ff; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  button { background: #112240; border: 1px solid #00c9ff; color: #00c9ff; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: .92rem; }
+  button:hover { background: #00c9ff; color: #0a192f; }
+  .msg { padding: 12px 16px; border-radius: 10px; font-size: .93rem; min-height: 1.4em; }
+  .ok { background: #0e2f26; color: #5eead4; border: 1px solid #14532d; }
+  .err { background: #3a1522; color: #fda4af; border: 1px solid #7f1d2d; }
+  footer { text-align: center; margin-top: 36px; color: #9fb8d8; font-size: .9rem; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← All tools</a>
+  <h1>JSON <span>Formatter</span></h1>
+  <p class="sub">Paste JSON on the left. Format it nicely, minify it, or just check that it is valid.</p>
+  <div class="cols">
+    <textarea id="input" placeholder='{"name":"example","items":[1,2,3]}'></textarea>
+    <textarea id="output" readonly placeholder="Result will appear here..."></textarea>
+  </div>
+  <div class="btns">
+    <button id="format">Format</button>
+    <button id="minify">Minify</button>
+    <button id="validate">Validate only</button>
+    <button id="copy">Copy result</button>
+    <button id="clear">Clear</button>
+  </div>
+  <div class="msg" id="msg">Waiting for JSON.</div>
+  <footer><p>Developed by <b>M ATTA UR REHMAN KHAN</b> · WhatsApp: 0348-2678524</p></footer>
+</div>
+<script id="core">
+function processJson(text, mode) {
+  if (text.trim() === '') return { ok: false, error: 'The input is empty. Paste some JSON first.' };
+  try {
+    var value = JSON.parse(text);
+    if (mode === 'minify') return { ok: true, output: JSON.stringify(value) };
+    if (mode === 'validate') return { ok: true, output: '' };
+    return { ok: true, output: JSON.stringify(value, null, 2) };
+  } catch (e) {
+    return { ok: false, error: 'Invalid JSON: ' + e.message };
+  }
+}
+</script>
+<script>
+  var input = document.getElementById('input'), output = document.getElementById('output'), msg = document.getElementById('msg');
+  function act(mode) {
+    var r = processJson(input.value, mode);
+    if (r.ok) {
+      if (mode !== 'validate') output.value = r.output;
+      msg.className = 'msg ok';
+      msg.textContent = mode === 'validate' ? 'Valid JSON. No errors found.' : 'Done. The JSON is valid.';
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = r.error;
+    }
+  }
+  document.getElementById('format').addEventListener('click', function () { act('format'); });
+  document.getElementById('minify').addEventListener('click', function () { act('minify'); });
+  document.getElementById('validate').addEventListener('click', function () { act('validate'); });
+  document.getElementById('clear').addEventListener('click', function () {
+    input.value = ''; output.value = ''; msg.className = 'msg'; msg.textContent = 'Waiting for JSON.';
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    if (output.value && navigator.clipboard) navigator.clipboard.writeText(output.value);
+  });
+</script>
+</body>
+</html>
